@@ -1,7 +1,7 @@
-mod platforms;
+mod readout;
 
 fn main() {
-    let readout = platforms::win32::Readout::new();
+    let readout = readout::Readout::new();
     let mem = readout.mem.unwrap();
 
     std::println!("{}@{}", readout.uname.unwrap(), readout.hostname.unwrap());

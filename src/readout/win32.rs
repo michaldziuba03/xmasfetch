@@ -1,6 +1,6 @@
-use std::time::Duration;
-
+use crate::readout::{Memory, Readout};
 use serde::Deserialize;
+use std::time::Duration;
 use windows::Win32::System::{
     SystemInformation::{GetTickCount64, GlobalMemoryStatusEx, MEMORYSTATUSEX},
     WindowsProgramming::{GetComputerNameW, GetUserNameW},
@@ -8,11 +8,6 @@ use windows::Win32::System::{
 use wmi::WMIConnection;
 
 const UNLEN: usize = 256;
-
-pub struct Memory {
-    pub total: u64,
-    pub used: u64,
-}
 
 #[derive(Deserialize)]
 #[serde(rename = "Win32_OperatingSystem")]
@@ -23,16 +18,6 @@ struct OperatingSystem {
     version: String,
     #[serde(rename = "OSArchitecture")]
     arch: String,
-}
-
-#[derive(Default)]
-pub struct Readout {
-    pub uname: Option<String>,
-    pub hostname: Option<String>,
-    pub os: Option<String>,
-    pub kernel: Option<String>,
-    pub mem: Option<Memory>,
-    pub uptime: Option<Duration>,
 }
 
 impl Readout {
@@ -50,16 +35,14 @@ impl Readout {
         readout.mem = Self::read_memory()
             .inspect_err(|e| log::warn!("Unable to make memory readout: {e}"))
             .ok();
-
         readout.uname = Self::read_username()
             .inspect_err(|e| log::warn!("Unable to make username readout: {e}"))
             .ok();
-
         readout.hostname = Self::read_hostname()
             .inspect_err(|e| log::warn!("Unable to make hostname readout: {e}"))
             .ok();
-
         readout.uptime = Some(Self::read_uptime());
+        readout.shell = None;
 
         readout
     }
@@ -89,7 +72,7 @@ impl Readout {
     }
 
     fn read_hostname() -> Result<String, Box<dyn std::error::Error>> {
-        let mut hostname: [u16; UNLEN + 1] = [0; UNLEN + 1];
+        let mut hostname = [0u16; UNLEN + 1];
         let mut nsize = hostname.len() as u32;
 
         unsafe {
@@ -101,7 +84,7 @@ impl Readout {
     }
 
     fn read_username() -> Result<String, Box<dyn std::error::Error>> {
-        let mut username: [u16; UNLEN + 1] = [0; UNLEN + 1];
+        let mut username = [0u16; UNLEN + 1];
         let mut nsize = username.len() as u32;
 
         unsafe {
