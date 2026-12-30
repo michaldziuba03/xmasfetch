@@ -1,6 +1,5 @@
-use std::ffi::CStr;
-
 use libc::{uname, utsname};
+use std::ffi::CStr;
 
 pub struct Uname {
     pub kernel: String,

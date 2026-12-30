@@ -1,4 +1,5 @@
 use crate::readout::{Memory, Readout, unix};
+use std::fs::read_to_string;
 use std::time::Duration;
 
 impl Readout {
@@ -14,9 +15,12 @@ impl Readout {
             readout.kernel = Some(u.kernel);
         }
 
+        readout.uptime = Self::read_uptime()
+            .inspect_err(|e| log::warn!("Unable to make uptime readout: {e}"))
+            .ok();
+
         readout.os = Some("Linux".to_string());
         readout.shell = Some("sh".to_string());
-        readout.uptime = Some(Duration::from_millis(0));
         readout.user = Some("test".to_string());
         readout.mem = Some(Memory {
             total: 8000 * 1024 * 1024,
@@ -24,5 +28,17 @@ impl Readout {
         });
 
         readout
+    }
+
+    fn read_uptime() -> Result<Duration, Box<dyn std::error::Error>> {
+        let uptime_file = read_to_string("/proc/uptime")?;
+        let uptime_str = uptime_file
+            .split(" ")
+            .next()
+            .ok_or("'/proc/uptime' has invalid format")?;
+
+        let uptime: f64 = uptime_str.parse()?;
+
+        Ok(Duration::from_secs_f64(uptime))
     }
 }
