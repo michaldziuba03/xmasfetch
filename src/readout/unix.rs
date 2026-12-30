@@ -1,5 +1,5 @@
 use libc::{getpwuid, getuid, uname, utsname};
-use std::ffi::CStr;
+use std::{collections::HashMap, ffi::CStr};
 
 pub struct Uname {
     pub kernel: String,
@@ -42,4 +42,28 @@ pub fn read_passwd() -> Result<Passwd, Box<dyn std::error::Error>> {
     };
 
     Ok(Passwd { user, shell })
+}
+
+pub fn read_os_release() -> Result<String, Box<dyn std::error::Error>> {
+    let os_release = std::fs::read_to_string("/etc/os-release")?;
+    let mut map: HashMap<&str, &str> = HashMap::new();
+
+    os_release.lines().for_each(|line| {
+        if line.starts_with("PRETTY_NAME=") || line.starts_with("NAME=") {
+            let mut parts = line.split("=");
+            let key = parts.next();
+            let val = parts.next();
+
+            if key.is_some() && val.is_some() {
+                map.insert(key.unwrap(), val.unwrap());
+            }
+        }
+    });
+
+    let name = map
+        .get("PRETTY_NAME")
+        .or(map.get("NAME"))
+        .ok_or("No PRETTY_NAME or NAME entries in '/etc/os-release' file")?;
+
+    Ok(name.trim_matches('"').to_string())
 }

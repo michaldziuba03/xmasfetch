@@ -28,7 +28,10 @@ impl Readout {
             .inspect_err(|e| log::warn!("Unable to make uptime readout: {e}"))
             .ok();
 
-        readout.os = Some("Linux".to_string());
+        readout.os = unix::read_os_release()
+            .inspect_err(|e| log::warn!("Unable to make OS readout: {e}"))
+            .ok();
+
         readout.mem = Some(Memory {
             total: 8000 * 1024 * 1024,
             used: 4000 * 1024 * 1024,
@@ -42,7 +45,7 @@ impl Readout {
         let uptime_str = uptime_file
             .split(" ")
             .next()
-            .ok_or("'/proc/uptime' has invalid format")?;
+            .ok_or("unexpected '/proc/uptime' file format")?;
 
         let uptime: f64 = uptime_str.parse()?;
 
