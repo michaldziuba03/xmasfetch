@@ -1,4 +1,5 @@
 use crate::readout::{Memory, Readout, unix};
+use std::collections::HashMap;
 use std::fs::read_to_string;
 use std::time::Duration;
 
@@ -32,12 +33,37 @@ impl Readout {
             .inspect_err(|e| log::warn!("Unable to make OS readout: {e}"))
             .ok();
 
-        readout.mem = Some(Memory {
-            total: 8000 * 1024 * 1024,
-            used: 4000 * 1024 * 1024,
-        });
+        readout.mem = Self::read_memory()
+            .inspect_err(|e| log::warn!("Unable to make memory readout: {e}"))
+            .ok();
 
         readout
+    }
+
+    fn read_memory() -> Result<Memory, Box<dyn std::error::Error>> {
+        let mut map: HashMap<&str, u64> = HashMap::new();
+        let meminfo_file = read_to_string("/proc/meminfo")?;
+        for line in meminfo_file.lines() {
+            let mut parts = line.split_whitespace();
+            if let (Some(k), Some(v)) = (parts.next(), parts.next()) {
+                let key = k.trim_end_matches(':');
+                let val: u64 = v.parse()?;
+                map.insert(key, val);
+            }
+        }
+
+        let total = map
+            .get("MemTotal")
+            .ok_or("No MemTotal entry in '/proc/meminfo' file")?;
+
+        let available = map
+            .get("MemAvailable")
+            .ok_or("No MemAvailable entry in '/proc/meminfo' file")?;
+
+        Ok(Memory {
+            total: total * 1024,
+            used: (total * 1024) - (available * 1024),
+        })
     }
 
     fn read_uptime() -> Result<Duration, Box<dyn std::error::Error>> {
