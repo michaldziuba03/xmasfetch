@@ -5,8 +5,7 @@ fn main() {
     let readout = readout::Readout::new();
     let mem = readout.mem.unwrap();
 
-    #[cfg(target_os = "windows")]
-    term::win32::enable_ansi().unwrap();
+    term::Term::open().unwrap();
 
     std::println!("{}@{}", readout.user.unwrap(), readout.host.unwrap());
     std::println!(

@@ -54,11 +54,11 @@ impl Readout {
 
         let total = map
             .get("MemTotal")
-            .ok_or("No MemTotal entry in '/proc/meminfo' file")?;
+            .ok_or("no MemTotal entry in '/proc/meminfo' file")?;
 
         let available = map
             .get("MemAvailable")
-            .ok_or("No MemAvailable entry in '/proc/meminfo' file")?;
+            .ok_or("no MemAvailable entry in '/proc/meminfo' file")?;
 
         Ok(Memory {
             total: total * 1024,
