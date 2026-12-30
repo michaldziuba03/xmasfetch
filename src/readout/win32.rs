@@ -35,11 +35,11 @@ impl Readout {
         readout.mem = Self::read_memory()
             .inspect_err(|e| log::warn!("Unable to make memory readout: {e}"))
             .ok();
-        readout.uname = Self::read_username()
-            .inspect_err(|e| log::warn!("Unable to make username readout: {e}"))
+        readout.user = Self::read_username()
+            .inspect_err(|e| log::warn!("Unable to make user readout: {e}"))
             .ok();
-        readout.hostname = Self::read_hostname()
-            .inspect_err(|e| log::warn!("Unable to make hostname readout: {e}"))
+        readout.host = Self::read_hostname()
+            .inspect_err(|e| log::warn!("Unable to make host readout: {e}"))
             .ok();
         readout.uptime = Some(Self::read_uptime());
         readout.shell = None;

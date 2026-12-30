@@ -7,8 +7,8 @@ pub struct Memory {
 
 #[derive(Default)]
 pub struct Readout {
-    pub uname: Option<String>,
-    pub hostname: Option<String>,
+    pub user: Option<String>,
+    pub host: Option<String>,
     pub os: Option<String>,
     pub kernel: Option<String>,
     pub mem: Option<Memory>,
@@ -18,6 +18,9 @@ pub struct Readout {
 
 #[cfg(target_os = "windows")]
 pub mod win32;
+
+#[cfg(target_family = "unix")]
+mod unix;
 
 #[cfg(target_os = "linux")]
 pub mod linux;
