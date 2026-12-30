@@ -15,13 +15,20 @@ impl Readout {
             readout.kernel = Some(u.kernel);
         }
 
+        let passwd_result = unix::read_passwd()
+            .inspect_err(|e| log::warn!("Unable to make user readout: {e}"))
+            .ok();
+
+        if let Some(p) = passwd_result {
+            readout.user = Some(p.user);
+            readout.shell = Some(p.shell);
+        }
+
         readout.uptime = Self::read_uptime()
             .inspect_err(|e| log::warn!("Unable to make uptime readout: {e}"))
             .ok();
 
         readout.os = Some("Linux".to_string());
-        readout.shell = Some("sh".to_string());
-        readout.user = Some("test".to_string());
         readout.mem = Some(Memory {
             total: 8000 * 1024 * 1024,
             used: 4000 * 1024 * 1024,
