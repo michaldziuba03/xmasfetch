@@ -92,7 +92,9 @@ impl Readout {
             GetUserNameW(Some(buf), &mut nsize)?;
         }
 
-        Ok(String::from_utf16_lossy(&username[..nsize as usize]))
+        Ok(String::from_utf16_lossy(
+            &username[..nsize.saturating_sub(1) as usize],
+        ))
     }
 
     fn read_uptime() -> Duration {
