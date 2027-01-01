@@ -1,4 +1,4 @@
-use super::CellSize;
+use super::{CellSize, ImageSize};
 use image::{ImageFormat, RgbaImage, imageops};
 use std::{
     collections::HashMap,
@@ -11,14 +11,18 @@ const ALPHA_THRESHOLD: u8 = 128;
 
 type Color = [u8; 3];
 
-pub fn draw_png(buf: &[u8], cols: u16, cell: CellSize) -> Result<(), Box<dyn std::error::Error>> {
+pub fn draw_png(
+    buf: &[u8],
+    size: ImageSize,
+    cell: CellSize,
+) -> Result<(), Box<dyn std::error::Error>> {
     let image = image::load_from_memory_with_format(buf, ImageFormat::Png)?.into_rgba8();
-    let width = u32::from(cols.max(1)) * u32::from(cell.width.max(1));
-    let image = scale_to_width(image, width);
+    let width = u32::from(size.cols.max(1)) * u32::from(cell.width.max(1));
+    let height = u32::from(size.rows.max(1)) * u32::from(cell.height.max(1));
+    let image = scale(image, width, height);
 
     let mut sixels = Vec::new();
     encode(&image, &mut sixels)?;
-    sixels.push(b'\n');
 
     let mut stdout = io::stdout().lock();
     stdout.write_all(&sixels)?;
@@ -27,10 +31,7 @@ pub fn draw_png(buf: &[u8], cols: u16, cell: CellSize) -> Result<(), Box<dyn std
     Ok(())
 }
 
-fn scale_to_width(mut image: RgbaImage, width: u32) -> RgbaImage {
-    let height = u64::from(image.height()) * u64::from(width) / u64::from(image.width());
-    let height = u32::try_from(height).unwrap_or(u32::MAX).max(1);
-
+fn scale(mut image: RgbaImage, width: u32, height: u32) -> RgbaImage {
     // Premultiply, or else the invisible color of transparent pixels bleeds into the edges.
     for pixel in image.pixels_mut() {
         let [r, g, b, a] = pixel.0;
@@ -265,9 +266,9 @@ mod tests {
     }
 
     #[test]
-    fn scaling_preserves_aspect_and_edge_colors() {
+    fn scaling_preserves_edge_colors() {
         let image = RgbaImage::from_fn(40, 20, |x, _| if x < 21 { RED } else { CLEAR });
-        let scaled = scale_to_width(image, 10);
+        let scaled = scale(image, 10, 5);
         assert_eq!(scaled.dimensions(), (10, 5));
         for pixel in scaled.pixels().filter(|p| p.0[3] >= ALPHA_THRESHOLD) {
             assert!(pixel.0[0] >= 250 && pixel.0[1] == 0, "{pixel:?}");

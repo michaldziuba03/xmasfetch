@@ -1,5 +1,6 @@
 pub mod ansi;
 mod caps;
+mod image_size;
 pub mod kitty;
 mod query;
 pub mod sixel;
@@ -13,6 +14,7 @@ mod sys;
 mod sys;
 
 pub use caps::{Capabilities, ImageProtocol};
+pub use image_size::ImageSize;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CellSize {

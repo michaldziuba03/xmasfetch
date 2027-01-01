@@ -21,10 +21,17 @@ fn main() {
         readout.uptime.unwrap().as_secs(),
     );
 
+    let cell_size = capabilities.cell_size;
+    let logo_size = term::ImageSize::fit_rows(ARCH_LOGO, 10, cell_size).unwrap();
+
     match capabilities.image_protocol() {
-        Some(term::ImageProtocol::Kitty) => term::kitty::draw_png(ARCH_LOGO, 20).unwrap(),
+        Some(term::ImageProtocol::Kitty) => {
+            term::kitty::draw_png(ARCH_LOGO, logo_size).unwrap();
+            std::println!();
+        }
         Some(term::ImageProtocol::Sixel) => {
-            term::sixel::draw_png(ARCH_LOGO, 20, capabilities.cell_size).unwrap()
+            term::sixel::draw_png(ARCH_LOGO, logo_size, cell_size).unwrap();
+            std::println!();
         }
         None => {
             let palette = term::ansi::Palette::new(capabilities.colors);
