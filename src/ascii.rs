@@ -1,7 +1,9 @@
 use crate::term::ansi::Palette;
 
 pub fn santa(palette: &Palette) -> String {
-    let Palette { red, green, reset } = palette;
+    let Palette {
+        red, green, reset, ..
+    } = palette;
 
     format!(
         r"{red}      ,--.     {reset}
