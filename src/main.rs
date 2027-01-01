@@ -1,6 +1,8 @@
 mod readout;
 mod term;
 
+const ARCH_LOGO: &[u8] = include_bytes!("./assets/arch.png");
+
 fn main() {
     let readout = readout::Readout::new();
     let mem = readout.mem.unwrap();
@@ -16,4 +18,6 @@ fn main() {
         mem.total / (1024 * 1024),
         readout.uptime.unwrap().as_secs(),
     );
+
+    term::kitty::draw_png(ARCH_LOGO, 20).unwrap();
 }
