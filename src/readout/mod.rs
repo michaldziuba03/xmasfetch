@@ -22,7 +22,7 @@ pub mod win32;
 #[cfg(target_family = "unix")]
 mod unix;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub mod linux;
 
 #[cfg(any(

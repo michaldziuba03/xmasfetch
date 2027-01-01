@@ -1,5 +1,8 @@
 use libc::{getpwuid, getuid, uname, utsname};
-use std::{collections::HashMap, ffi::CStr};
+use std::ffi::CStr;
+
+#[cfg(not(target_os = "android"))]
+use std::collections::HashMap;
 
 pub struct Uname {
     pub kernel: String,
@@ -44,6 +47,7 @@ pub fn read_passwd() -> Result<Passwd, Box<dyn std::error::Error>> {
     Ok(Passwd { user, shell })
 }
 
+#[cfg(not(target_os = "android"))]
 pub fn read_os_release() -> Result<String, Box<dyn std::error::Error>> {
     let os_release = std::fs::read_to_string("/etc/os-release")?;
     let mut map: HashMap<&str, &str> = HashMap::new();
