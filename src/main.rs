@@ -8,7 +8,7 @@ use readout::Readout;
 use std::{env, error::Error, io};
 use term::{ImageProtocol, ImageSize, Term, ansi::Palette, kitty, sixel};
 
-const LOGO: &[u8] = include_bytes!("./assets/arch.png");
+const LOGO: &[u8] = include_bytes!("./assets/santa.png");
 const LOGO_ROWS: u16 = 10;
 
 fn main() -> Result<(), Box<dyn Error>> {
