@@ -1,18 +1,25 @@
 mod ascii;
+mod logger;
 mod readout;
 mod render;
 mod term;
 
 use readout::Readout;
-use std::{error::Error, io};
+use std::{env, error::Error, io};
 use term::{ImageProtocol, ImageSize, Term, ansi::Palette, kitty, sixel};
 
 const LOGO: &[u8] = include_bytes!("./assets/arch.png");
 const LOGO_ROWS: u16 = 10;
 
 fn main() -> Result<(), Box<dyn Error>> {
+    if env::args_os().skip(1).any(|arg| arg == "--verbose") {
+        logger::init();
+    }
+
     let term = Term::open()?;
     let capabilities = term.capabilities();
+    log::debug!("{capabilities:?}");
+
     let palette = Palette::new(capabilities.colors);
     let lines = render::readout_lines(&Readout::new(), &palette);
     let mut stdout = io::stdout().lock();
