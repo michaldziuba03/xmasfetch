@@ -1,3 +1,4 @@
+pub mod ansi;
 mod caps;
 pub mod kitty;
 mod query;

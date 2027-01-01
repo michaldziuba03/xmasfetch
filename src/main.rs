@@ -1,3 +1,4 @@
+mod ascii;
 mod readout;
 mod term;
 
@@ -25,6 +26,9 @@ fn main() {
         Some(term::ImageProtocol::Sixel) => {
             term::sixel::draw_png(ARCH_LOGO, 20, capabilities.cell_size).unwrap()
         }
-        None => {} // TODO: print ASCII art.
+        None => {
+            let palette = term::ansi::Palette::new(capabilities.colors);
+            std::print!("{}", ascii::santa(&palette));
+        }
     }
 }
