@@ -61,8 +61,12 @@ mod tests {
 
     #[test]
     fn reads_png_dimensions() {
-        let png = include_bytes!("../assets/arch.png");
-        let size = ImageSize::fit_rows(png, 10, CellSize::default()).unwrap();
-        assert_eq!(size, ImageSize { cols: 20, rows: 10 });
+        let mut png = Cursor::new(Vec::new());
+        image::RgbaImage::new(30, 60)
+            .write_to(&mut png, ImageFormat::Png)
+            .unwrap();
+
+        let size = ImageSize::fit_rows(png.get_ref(), 10, CellSize::default()).unwrap();
+        assert_eq!(size, ImageSize { cols: 10, rows: 10 });
     }
 }
