@@ -9,6 +9,7 @@ repository = "https://github.com/michaldziuba03/xmasfetch"
 readme = "README.md"
 keywords = ["fetch", "cli", "christmas", "terminal", "neofetch"]
 categories = ["command-line-utilities"]
+include = ["/src", "/README.md", "/LICENSE"]
 
 [dependencies]
 image = { version = "0.25", default-features = false, features = ["png"] }
