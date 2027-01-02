@@ -1,7 +1,7 @@
 # 🎄 Xmasfetch
 Yet another system information fetching tool written in Rust ☃️.
 
-<img alt="xmasfetch" src="https://github.com/user-attachments/assets/6f905e33-2f12-417d-963b-7fbf20be493f" />
+<img alt="screenshot" src="https://github.com/user-attachments/assets/6f9cb330-d6ed-45b1-af80-4e3982626869" />
 
 ## 📦 Installation
 
