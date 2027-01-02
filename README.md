@@ -5,6 +5,8 @@ Yet another system information fetching tool written in Rust ☃️.
 
 ## 📦 Installation
 
+### Cargo
+
 You need [Rust](https://rustup.rs) 1.88 or newer. Install the latest release from [crates.io](https://crates.io/crates/xmasfetch):
 
 ```sh
@@ -24,6 +26,10 @@ To update, run the install command again. To uninstall:
 ```sh
 cargo uninstall xmasfetch
 ```
+
+### Prebuilt binaries for Linux or Windows
+
+Download an archive for Windows or Linux from the [releases page](https://github.com/michaldziuba03/xmasfetch/releases), unpack it and put the `xmasfetch` binary in a directory from your `PATH`. The Linux binaries are static, so they work on any distribution.
 
 ## 🔍 Troubleshooting
 
